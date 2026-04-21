@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Applicant Intake Flow</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f12;
+    --surface: #13161b;
+    --border: #1e2329;
+    --border-hover: #2e3540;
+    --text-primary: #eaedf2;
+    --text-secondary: #7a8494;
+    --text-muted: #434b57;
+    --purple: #8b7cf8;
+    --purple-bg: #1a1830;
+    --purple-border: #2d2855;
+    --blue: #5b9cf6;
+    --blue-bg: #101e30;
+    --blue-border: #1a3050;
+    --teal: #3ecfb2;
+    --teal-bg: #0d2420;
+    --teal-border: #1a3d35;
+    --amber: #f5a623;
+    --amber-bg: #221900;
+    --amber-border: #3a2900;
+    --coral: #f07060;
+    --coral-bg: #221210;
+    --coral-border: #3a1e1a;
+    --gray-bg: #161a20;
+    --gray-border: #252b34;
+    --radius: 10px;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text-primary);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 24px 80px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+  }
+
+  header h1 {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: -0.3px;
+    color: var(--text-primary);
+    margin-bottom: 6px;
+  }
+
+  header p {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-family: var(--mono);
+  }
+
+  .flow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    width: 100%;
+    max-width: 640px;
+  }
+
+  /* NODE */
+  .node {
+    width: 100%;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    transition: border-color 0.18s, background 0.18s, transform 0.15s;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .node:hover { border-color: var(--border-hover); transform: translateY(-1px); }
+  .node.active { transform: translateY(0); }
+
+  .node-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    gap: 12px;
+  }
+
+  .node-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .node-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .node-label {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: -0.1px;
+  }
+
+  .node-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .node-chevron {
+    width: 16px;
+    height: 16px;
+    color: var(--text-muted);
+    transition: transform 0.2s, color 0.2s;
+    flex-shrink: 0;
+  }
+
+  .node.active .node-chevron { transform: rotate(180deg); color: var(--text-secondary); }
+
+  .node-body {
+    display: none;
+    padding: 0 20px 18px 40px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: var(--text-secondary);
+    border-top: 1px solid var(--border);
+  }
+
+  .node.active .node-body { display: block; }
+
+  .node-body p { margin-top: 12px; }
+  .node-body p:first-child { margin-top: 0; padding-top: 14px; }
+
+  .node-body ul {
+    margin-top: 8px;
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .node-body li { color: var(--text-secondary); }
+
+  /* COLOR VARIANTS */
+  .node.purple .node-dot { background: var(--purple); }
+  .node.purple .node-tag { background: var(--purple-bg); color: var(--purple); border: 1px solid var(--purple-border); }
+  .node.purple.active { background: var(--purple-bg); border-color: var(--purple-border); }
+  .node.purple.active .node-label { color: var(--purple); }
+
+  .node.blue .node-dot { background: var(--blue); }
+  .node.blue .node-tag { background: var(--blue-bg); color: var(--blue); border: 1px solid var(--blue-border); }
+  .node.blue.active { background: var(--blue-bg); border-color: var(--blue-border); }
+  .node.blue.active .node-label { color: var(--blue); }
+
+  .node.teal .node-dot { background: var(--teal); }
+  .node.teal .node-tag { background: var(--teal-bg); color: var(--teal); border: 1px solid var(--teal-border); }
+  .node.teal.active { background: var(--teal-bg); border-color: var(--teal-border); }
+  .node.teal.active .node-label { color: var(--teal); }
+
+  .node.amber .node-dot { background: var(--amber); }
+  .node.amber .node-tag { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-border); }
+  .node.amber.active { background: var(--amber-bg); border-color: var(--amber-border); }
+  .node.amber.active .node-label { color: var(--amber); }
+
+  .node.coral .node-dot { background: var(--coral); }
+  .node.coral .node-tag { background: var(--coral-bg); color: var(--coral); border: 1px solid var(--coral-border); }
+  .node.coral.active { background: var(--coral-bg); border-color: var(--coral-border); }
+  .node.coral.active .node-label { color: var(--coral); }
+
+  .node.gray .node-dot { background: var(--text-muted); }
+  .node.gray .node-tag { background: var(--gray-bg); color: var(--text-secondary); border: 1px solid var(--gray-border); }
+  .node.gray.active { background: var(--gray-bg); border-color: var(--gray-border); }
+
+  /* CONNECTOR */
+  .connector {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0;
+    height: 36px;
+    position: relative;
+  }
+
+  .connector-line {
+    width: 1px;
+    flex: 1;
+    background: var(--border);
+  }
+
+  .connector-arrow {
+    width: 6px;
+    height: 6px;
+    border-right: 1px solid var(--text-muted);
+    border-bottom: 1px solid var(--text-muted);
+    transform: rotate(45deg);
+    margin-bottom: 4px;
+  }
+
+  /* BRANCH ROW */
+  .branch-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .branch-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .branch-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    margin-bottom: 8px;
+  }
+
+  .branch-label.qualified { color: var(--teal); background: var(--teal-bg); border: 1px solid var(--teal-border); }
+  .branch-label.edge { color: var(--amber); background: var(--amber-bg); border: 1px solid var(--amber-border); }
+  .branch-label.unqualified { color: var(--coral); background: var(--coral-bg); border: 1px solid var(--coral-border); }
+
+  .branch-col .node { width: 100%; }
+
+  /* MERGE CONNECTOR */
+  .merge-connector {
+    width: 100%;
+    height: 44px;
+    position: relative;
+    margin: 0;
+  }
+
+  .merge-connector svg { width: 100%; height: 100%; overflow: visible; }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    align-self: flex-start;
+  }
+
+  .section-gap { height: 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Applicant Intake Flow</h1>
+  <p>Click any step to expand details</p>
+</header>
+
+<div class="flow">
+
+  <!-- Step 1 -->
+  <div class="node purple" onclick="toggle(this)">
+    <div class="node-header">
+      <div class="node-left">
+        <div class="node-dot"></div>
+        <span class="node-label">Applicant submits form</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="node-tag">Step 1</span>
+        <svg class="node-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+      </div>
+    </div>
+    <div class="node-body">
+      <p>The applicant fills out and submits the intake form. This is the entry point of the entire pipeline — every lead begins here.</p>
+      <ul>
+        <li>Triggered by a landing page, ad, or referral link</li>
+        <li>Captures contact info, goals, and qualifying details</li>
+        <li>Submission fires the automation sequence immediately</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+
+  <!-- Step 2 -->
+  <div class="node purple" onclick="toggle(this)">
+    <div class="node-header">
+      <div class="node-left">
+        <div class="node-dot"></div>
+        <span class="node-label">Gravity Forms intake</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="node-tag">Step 2</span>
+        <svg class="node-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+      </div>
+    </div>
+    <div class="node-body">
+      <p>Gravity Forms captures the raw submission data and passes it downstream via webhook or integration.</p>
+      <ul>
+        <li>Validates required fields before acceptance</li>
+        <li>Formats and structures the data payload</li>
+        <li>Routes the submission into the qualification engine</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+
+  <!-- Step 3 -->
+  <div class="node blue" onclick="toggle(this)">
+    <div class="node-header">
+      <div class="node-left">
+        <div class="node-dot"></div>
+        <span class="node-label">Qualification engine</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="node-tag">Step 3</span>
+        <svg class="node-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+      </div>
+    </div>
+    <div class="node-body">
+      <p>The core decision layer. The engine evaluates each applicant against your qualification criteria and routes them to one of three outcomes.</p>
+      <ul>
+        <li>Scores responses against predefined thresholds</li>
+        <li>Flags edge cases that don't clearly pass or fail</li>
+        <li>Outputs a routing signal: Qualified, Edge Case, or Unqualified</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Branch section -->
+  <div class="merge-connector">
+    <svg viewBox="0 0 640 44" preserveAspectRatio="none">
+      <line x1="320" y1="0" x2="320" y2="44" stroke="#1e2329" stroke-width="1"/>
+      <line x1="320" y1="16" x2="107" y2="44" stroke="#1e2329" stroke-width="1"/>
+      <line x1="320" y1="16" x2="533" y2="44" stroke="#1e2329" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <div class="branch-row">
+
+    <div class="branch-col">
+      <span class="branch-label qualified">Qualified</span>
+      <div class="node teal" onclick="toggle(this)" style="width:100%">
+        <div class="node-header" style="padding:14px 16px">
+          <div class="node-left">
+            <div class="node-dot"></div>
+            <span class="node-label" style="font-size:13px">GHL: Accepted</span>
+          </div>
+          <svg class="node-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+        <div class="node-body" style="padding: 0 16px 14px 32px;">
+          <p>The applicant meets all criteria and is accepted into the GHL pipeline as an active lead.</p>
+          <ul>
+            <li>Contact created or updated in GHL</li>
+            <li>Added to the active sales pipeline</li>
+            <li>Assigned to a rep or follow-up sequence</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-col">
+      <span class="branch-label edge">Edge case</span>
+      <div class="node amber" onclick="toggle(this)" style="width:100%">
+        <div class="node-header" style="padding:14px 16px">
+          <div class="node-left">
+            <div class="node-dot"></div>
+            <span class="node-label" style="font-size:13px">Manual review</span>
+          </div>
+          <svg class="node-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+        <div class="node-body" style="padding: 0 16px 14px 32px;">
+          <p>The applicant doesn't clearly qualify or disqualify — a human needs to make the call.</p>
+          <ul>
+            <li>Flagged for team review in GHL</li>
+            <li>Notification sent to assigned reviewer</li>
+            <li>Outcome manually set to Accepted or Rejected</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="branch-col">
+      <span class="branch-label unqualified">Unqualified</span>
+      <div class="node coral" onclick="toggle(this)" style="width:100%">
+        <div class="node-header" style="padding:14px 16px">
+          <div class="node-left">
+            <div class="node-dot"></div>
+            <span class="node-label" style="font-size:13px">GHL: Rejection</span>
+          </div>
+          <svg class="node-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+        </div>
+        <div class="node-body" style="padding: 0 16px 14px 32px;">
+          <p>The applicant doesn't meet the criteria. A rejection is logged and a nurture sequence begins.</p>
+          <ul>
+            <li>Rejection reason tagged in GHL</li>
+            <li>Nurture email sequence triggered</li>
+            <li>Re-application window set if applicable</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Merge back -->
+  <div class="merge-connector">
+    <svg viewBox="0 0 640 44" preserveAspectRatio="none">
+      <line x1="107" y1="0" x2="320" y2="28" stroke="#1e2329" stroke-width="1"/>
+      <line x1="320" y1="0" x2="320" y2="28" stroke="#1e2329" stroke-width="1"/>
+      <line x1="533" y1="0" x2="320" y2="28" stroke="#1e2329" stroke-width="1"/>
+      <line x1="320" y1="28" x2="320" y2="44" stroke="#1e2329" stroke-width="1"/>
+      <!-- arrow tip -->
+      <polyline points="314,38 320,44 326,38" fill="none" stroke="#434b57" stroke-width="1.2"/>
+    </svg>
+  </div>
+
+  <!-- Step 5 -->
+  <div class="node blue" onclick="toggle(this)">
+    <div class="node-header">
+      <div class="node-left">
+        <div class="node-dot"></div>
+        <span class="node-label">AI summary generated</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="node-tag">Step 5</span>
+        <svg class="node-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+      </div>
+    </div>
+    <div class="node-body">
+      <p>Regardless of outcome, an AI-generated summary is created for every applicant. This gives your team a consistent, structured profile to reference.</p>
+      <ul>
+        <li>Summarises the applicant's key responses</li>
+        <li>Flags strengths, concerns, and notable details</li>
+        <li>Formatted for easy reading in the GHL dashboard</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="connector"><div class="connector-line"></div><div class="connector-arrow"></div></div>
+
+  <!-- Step 6 -->
+  <div class="node gray" onclick="toggle(this)">
+    <div class="node-header">
+      <div class="node-left">
+        <div class="node-dot"></div>
+        <span class="node-label">Stored in GHL / dashboard</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span class="node-tag">Step 6</span>
+        <svg class="node-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 6l4 4 4-4"/></svg>
+      </div>
+    </div>
+    <div class="node-body">
+      <p>The complete applicant record — form responses, qualification result, and AI summary — is stored in GHL for your team to access at any time.</p>
+      <ul>
+        <li>Full record available in the CRM contact view</li>
+        <li>AI summary attached as a note or custom field</li>
+        <li>Searchable, filterable, and ready for follow-up</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function toggle(node) {
+    node.classList.toggle('active');
+  }
+</script>
+
+</body>
+</html>
